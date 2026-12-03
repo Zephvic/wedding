@@ -1,0 +1,6 @@
+{
+  "rootDirectory": "site",
+  "rewrites": [
+    { "source": "/details", "destination": "/details.html" }
+  ]
+}
