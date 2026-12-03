@@ -57,22 +57,22 @@ var CFG = {
      body  : Story paragraph shown below the frame.      */
   story: [
     {
-      photo: "",
+      photo: "img/photo1.jpg",
       title: "Hey Stranger",
       body:  "\"Hey, stranger.\" His first message — and she had no idea who he was. They had met at a youth camp years before, but life moved on and so did they. Then one quiet evening he reached out, and something about it felt different. They never really stopped talking after that."
     },
     {
-      photo: "",
+      photo: "img/photo2.jpg",
       title: "No Good Pictures",
       body:  "Their first selfie was a disaster. The lighting was wrong, somebody blinked, and they both looked nothing like themselves. It's still my favourite picture of us — it's the realest one we have. We've tried to take good ones ever since and failed wonderfully every time."
     },
     {
-      photo: "",
+      photo: "img/photo3.jpg",
       title: "One-Way",
       body:  "He had to move to a new job in another city. She helped him pack and acted very grown-up about it — until they reached the bus park. She told him 'I love you' for the first time standing in a crowd, trying not to say it. He said it back. He said it had taken him nine years to prepare."
     },
     {
-      photo: "",
+      photo: "img/photo4.jpg",
       title: "The Sequel",
       body:  "One evening he came home and suggested they watch a film together. The credits rolled. He turned the television off. He got down on one knee before she finished her popcorn. She said yes before he finished the question. It had taken nine years to get here — it took two seconds to say yes."
     }
@@ -90,5 +90,11 @@ var CFG = {
     "Thank you for celebrating with us. 💛",
 
   /* ── HASHTAG ─────────────────────────────────────────  */
-  hashtag: "#PeculiarAndKenneth2027"
+  hashtag: "#PeculiarAndKenneth2027",
+
+  /* ── EXTRA GALLERY PHOTOS ────────────────────────────
+     Additional photos shown only in the gallery section.  */
+  galleryPhotos: [
+    "img/photo5.jpg"
+  ]
 };
