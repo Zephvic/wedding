@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peculiar &amp; Kenneth — Wedding Details</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/details.css">
+</head>
+<body>
+
+<!-- BACK BUTTON -->
+<a class="back-btn" href="index.html">← Back to invitation</a>
+
+<!-- ══ HERO ══ -->
+<section class="d-hero" id="top">
+  <div class="d-hero-bg" id="hero-bg"></div>
+  <div class="d-hero-content">
+    <p class="d-eyebrow">Wedding Ceremony</p>
+    <h1 class="d-names">Peculiar <span class="amp">&amp;</span> Kenneth</h1>
+    <p class="d-date-line" id="d-date-line">Sunday, 14th February 2027 · 10:00 AM</p>
+    <p class="d-venue-line" id="d-venue-line">Assemblies of God Church, Aba</p>
+    <a class="d-scroll-btn" href="#rsvp">
+      Scroll for details <span>↓</span>
+    </a>
+    <div class="d-colors-bar" id="d-colors-bar"></div>
+  </div>
+</section>
+
+<!-- ══ COUNTDOWN ══ -->
+<section class="d-section d-count" id="countdown">
+  <h2 class="d-section-title">Counting the days</h2>
+  <div class="cdown-row" id="cdown"></div>
+  <p class="cdown-note" id="cdown-note">The exact date will be shared soon. Your RSVP is appreciated!</p>
+</section>
+
+<!-- ══ LOVE STORY ══ -->
+<section class="d-section" id="story">
+  <h2 class="d-section-title reveal">Our love story</h2>
+  <div class="story-scroll" id="story-scroll"></div>
+  <div class="story-dots" id="story-dots"></div>
+</section>
+
+<!-- ══ PHOTO GALLERY ══ -->
+<section class="d-section d-gallery" id="gallery">
+  <h2 class="d-section-title reveal">Our Moments</h2>
+  <p class="gallery-sub reveal">Scroll through our story</p>
+  <div class="gallery-grid" id="gallery-grid"></div>
+</section>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button id="lb-close" aria-label="Close">×</button>
+  <button class="lb-arr" id="lb-prev" aria-label="Previous">‹</button>
+  <img id="lb-img" src="" alt="">
+  <div id="lb-cap"></div>
+  <button class="lb-arr" id="lb-next" aria-label="Next">›</button>
+</div>
+
+<!-- ══ DETAILS ══ -->
+<section class="d-section d-details" id="details">
+  <h2 class="d-section-title reveal" style="color:var(--ivory)">Wedding details</h2>
+
+  <div class="d-card reveal">
+    <div class="d-label">📅 When</div>
+    <h3 id="d-when-title">Sunday, 14 February 2027</h3>
+    <p id="d-when-body">The ceremony begins at 10:00 AM. Please arrive by 9:30 AM to be seated before the procession.</p>
+  </div>
+
+  <div class="d-card reveal">
+    <div class="d-label">⛪ Ceremony</div>
+    <h3 id="d-ceremony-name">Assemblies of God Church</h3>
+    <p id="d-ceremony-addr">16/20 Obohia Road, Aba, Abia State</p>
+    <a class="d-map-btn" id="d-maps-link" href="#" target="_blank" rel="noopener">Open in Google Maps ›</a>
+  </div>
+
+  <div class="d-card d-reception reveal" id="d-reception-card">
+    <div class="d-label">🥂 Reception</div>
+    <h3 id="d-rec-name">Coming soon</h3>
+    <p id="d-rec-addr">Venue details will be announced here once confirmed.</p>
+    <p class="d-rec-time" id="d-rec-time"></p>
+  </div>
+
+  <div class="d-card reveal">
+    <div class="d-label">🎨 Colours of the day</div>
+    <h3 id="d-col-title">To be announced</h3>
+    <p id="d-col-body">The couple's colour theme will be shared here once confirmed.</p>
+    <div class="d-swatches" id="d-swatches"></div>
+    <div class="d-swatch-labels" id="d-swatch-labels"></div>
+  </div>
+
+  <div class="d-card reveal">
+    <div class="d-label">👗 Dress code</div>
+    <h3>Formal / Traditional</h3>
+    <p>Guests are encouraged to dress in the colours of the day once announced. Smart traditional or formal Western attire is welcome.</p>
+  </div>
+</section>
+
+<!-- ══ RSVP ══ -->
+<section class="d-section d-rsvp" id="rsvp">
+  <div class="rsvp-inner">
+    <div class="rsvp-icon">✉️</div>
+    <h2 class="d-section-title reveal" style="color:var(--ivory)">RSVP</h2>
+    <p class="rsvp-sub reveal">Let us know if you'll be attending</p>
+
+    <form id="rsvp-form" class="reveal">
+      <div class="att-toggle" role="radiogroup" aria-label="Attendance">
+        <label class="att-opt">
+          <input type="radio" name="att" value="Attending" checked>
+          <span><span class="att-icon">✓</span> Attending</span>
+        </label>
+        <label class="att-opt">
+          <input type="radio" name="att" value="Not Attending">
+          <span><span class="att-icon">✗</span> Not Attending</span>
+        </label>
+      </div>
+
+      <label class="f-lbl">Full Name <span class="req">*</span>
+        <input type="text"   class="f-inp" id="f-name"  required autocomplete="name"  placeholder="Enter your full name">
+      </label>
+      <label class="f-lbl">Phone Number <span class="req">*</span>
+        <input type="tel"    class="f-inp" id="f-phone" required autocomplete="tel"   placeholder="080 0000 0000">
+      </label>
+      <label class="f-lbl">Bringing anyone with you?
+        <div class="plus-row">
+          <button type="button" class="plus-btn" id="plus-dec">−</button>
+          <span id="plus-val">0</span>
+          <button type="button" class="plus-btn" id="plus-inc">+</button>
+          <span class="plus-hint">Your plus one(s) so the hosts can plan for them</span>
+        </div>
+      </label>
+      <label class="f-lbl">Message to the couple (optional)
+        <input type="text" class="f-inp" id="f-msg" placeholder="A short note or well-wish…">
+      </label>
+
+      <button type="submit" class="rsvp-submit">Send RSVP</button>
+      <p class="rsvp-status" id="rsvp-status" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ══ FAQ ══ -->
+<section class="d-section d-faq" id="faq">
+  <h2 class="d-section-title reveal">Questions</h2>
+
+  <details class="reveal"><summary>Can I bring a plus-one?</summary>
+    <p>Yes — please add the number of extra guests using the ＋ button in the RSVP form so the couple can plan seating.</p></details>
+
+  <details class="reveal"><summary>What should I wear?</summary>
+    <p>The colour theme for the day is Emerald Green, Champagne Gold, and Ivory White. Smart traditional or formal Western attire in these colours is encouraged.</p></details>
+
+  <details class="reveal"><summary>What time should I arrive?</summary>
+    <p>The ceremony begins at 10:00 AM. Please arrive by 9:30 AM to be comfortably seated before the procession.</p></details>
+
+  <details class="reveal"><summary>Where is the reception?</summary>
+    <p>The reception venue will be announced very soon — details will appear in the Wedding Details section above once confirmed.</p></details>
+
+  <details class="reveal"><summary>Is there a gift registry?</summary>
+    <p>The couple is grateful for your love. Bank transfer details are available — scroll down to the footer or return to the invitation and tap the gift icon.</p></details>
+
+  <details class="reveal"><summary>How do I get to the church?</summary>
+    <p>The ceremony is at Assemblies of God Church, 16/20 Obohia Road, Aba. Tap "Open in Google Maps" in the Wedding Details section for directions from your location.</p></details>
+
+  <details class="reveal"><summary>How do I confirm my RSVP?</summary>
+    <p>Scroll up to the RSVP section and complete the short form. Your response is sent directly to the couple. It takes under a minute!</p></details>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer class="d-footer">
+  <div class="footer-floral">❧</div>
+  <div class="footer-mono">With love,<br>Peculiar &amp; Kenneth</div>
+  <div class="footer-line"></div>
+  <div class="footer-tag" id="footer-tag">#PeculiarAndKenneth2027</div>
+  <a class="footer-back" href="index.html">← Return to invitation</a>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/details.js"></script>
+</body>
+</html>
