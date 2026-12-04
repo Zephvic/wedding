@@ -975,8 +975,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.75;
 
 var scene  = new THREE.Scene();
-scene.background = new THREE.Color(0xc8b89a);
-scene.fog = new THREE.FogExp2(0xc8b89a, 0.03);
+scene.background = new THREE.Color(0xd4906a);
+scene.fog = new THREE.FogExp2(0xd4906a, 0.018);
 
 var camera = new THREE.PerspectiveCamera(52, W/H, 0.1, 100);
 camera.position.set(0, 2.4, 6.8);
@@ -1037,10 +1037,25 @@ scene.add(coupleSpot); scene.add(coupleSpot.target);
 ═══════════════════════════════════════════════════ */
 
 // Back wall — fills the full visible viewport edge to edge
-var wallMat = new THREE.MeshLambertMaterial({color:0xc8b89a});
-var backWall = new THREE.Mesh(new THREE.PlaneGeometry(60, 20), wallMat);
-backWall.position.set(0, 4.0, -5.2); backWall.receiveShadow = true;
-scene.add(backWall);
+// Load panorama as a flat texture on the wall (no equirectangular mapping)
+var backWall;
+(function(){
+  var wallGeo = new THREE.PlaneGeometry(60, 20);
+  // Start with plain colour while texture loads
+  var wallMat = new THREE.MeshBasicMaterial({color:0xc8b89a});
+  backWall = new THREE.Mesh(wallGeo, wallMat);
+  backWall.position.set(0, 4.0, -5.2);
+  backWall.receiveShadow = true;
+  scene.add(backWall);
+
+  TL.load('img/panorama.jpg', function(tex){
+    tex.encoding = THREE.sRGBEncoding;
+    // Fit the image to fill the wall plane exactly
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
+    backWall.material = new THREE.MeshBasicMaterial({map: tex});
+  });
+})();
 
 // Side walls — removed
 
@@ -1413,6 +1428,46 @@ TL.load('img/couple.png', function(tex){
     var meshR = new THREE.Mesh(new THREE.PlaneGeometry(plantW, plantH), mat);
     meshR.position.set(1.8, plantH/2, 4.2);
     scene.add(meshR);
+  });
+})();
+
+/* ── RED FLOWER STANDS — single full image, right side foreground ── */
+(function(){
+  TL.load('img/flower-stands.png', function(tex){
+    tex.encoding = THREE.sRGBEncoding;
+    var aspect = tex.image ? tex.image.width / tex.image.height : 1.0;
+    var h = 3.2, w = h * aspect;
+    var mat = new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide, depthWrite:false});
+    var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    // Place to the right, in front of the right column, z forward so it sits in room
+    mesh.position.set(5.5, h / 2, 1.5);
+    scene.add(mesh);
+  });
+})();
+
+/* ── CIRCULAR PLANT SHELF — back wall, left corner ── */
+(function(){
+  TL.load('img/plant-shelf.png', function(tex){
+    tex.encoding = THREE.sRGBEncoding;
+    var aspect = tex.image ? tex.image.width / tex.image.height : 1.0;
+    var h = 3.2, w = h * aspect;
+    var mat = new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide, depthWrite:false});
+    var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    mesh.position.set(-6.5, h / 2, -3.5);
+    scene.add(mesh);
+  });
+})();
+
+/* ── WHITE FLORAL STAND — back wall, right corner ── */
+(function(){
+  TL.load('img/floral-stand.png', function(tex){
+    tex.encoding = THREE.sRGBEncoding;
+    var aspect = tex.image ? tex.image.width / tex.image.height : 0.75;
+    var h = 3.2, w = h * aspect;
+    var mat = new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide, depthWrite:false});
+    var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    mesh.position.set(6.5, h / 2, -3.5);
+    scene.add(mesh);
   });
 })();
 
