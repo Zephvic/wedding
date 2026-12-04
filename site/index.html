@@ -1370,7 +1370,7 @@ FRAME_DATA.forEach(function(fd, i){ makeFrame(fd, i); });
     new THREE.MeshBasicMaterial({map:tex, transparent:true, alphaTest:0.01})
   );
   // Centered in the gap between the two frame pairs
-  mesh.position.set(0, 3.3, -4.9);
+  mesh.position.set(0, 4.4, -4.9);
   scene.add(mesh);
 })();
 
@@ -1379,6 +1379,21 @@ var coupleGroup = new THREE.Group();
 // Positioned forward of the pedestal and wall, centered
 coupleGroup.position.set(0, 0, 1.4);
 scene.add(coupleGroup);
+
+/* ── WEDDING ARCH — directly behind couple, couple stands in the open gap ── */
+(function(){
+  TL.load('img/wedding-arch.png', function(tex){
+    tex.encoding = THREE.sRGBEncoding;
+    var aspect = tex.image ? tex.image.width / tex.image.height : 1.07;
+    // Make it tall enough to frame the couple — arch gap should align with their bodies
+    var h = 4.2, w = h * aspect;
+    var mat = new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide, depthWrite:false});
+    var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    // z=1.0 puts it just behind the couple (couple is at z=1.4), y offset so base sits on floor
+    mesh.position.set(0, h / 2 - 0.3, 1.0);
+    scene.add(mesh);
+  });
+})();
 
 TL.load('img/couple.png', function(tex){
   tex.encoding = THREE.sRGBEncoding;
@@ -1439,8 +1454,8 @@ TL.load('img/couple.png', function(tex){
     var h = 3.2, w = h * aspect;
     var mat = new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide, depthWrite:false});
     var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-    // Place to the right, in front of the right column, z forward so it sits in room
-    mesh.position.set(5.5, h / 2, 1.5);
+    // Place to the right of the arch, same depth, flanking the couple
+    mesh.position.set(4.8, h / 2, 0.9);
     scene.add(mesh);
   });
 })();
