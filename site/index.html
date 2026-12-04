@@ -979,10 +979,10 @@ scene.background = new THREE.Color(0xd4906a);
 scene.fog = new THREE.FogExp2(0xd4906a, 0.018);
 
 var camera = new THREE.PerspectiveCamera(52, W/H, 0.1, 100);
-camera.position.set(0, 2.4, 6.8);
+camera.position.set(0, 3.2, 6.8);
 camera.lookAt(0, 1.4, -1.0);
 
-var CAM_HOME = {x:0, y:2.4, z:6.8, lx:0, ly:1.4, lz:-1.0};
+var CAM_HOME = {x:0, y:3.2, z:6.8, lx:0, ly:1.4, lz:-1.0};
 var camLock = false;
 
 var TL = new THREE.TextureLoader();
@@ -1978,15 +1978,16 @@ function animate(){
     // Continuous gentle drift — runs always in home/intro mode,
     // pauses while any overlay is open, resumes automatically when closed.
     var elapsed = clock.getElapsedTime();
-    var swing  = Math.sin(elapsed * (Math.PI / 7)) * 2.8;  // ±2.8 — reaches the pillars, ~14s period
+    var swing  = Math.sin(elapsed * (Math.PI / 7)) * 5.5;  // ±5.5 — wider left/right sweep
     var mx = (mode === 'home') ? Math.max(-0.4, Math.min(0.4, mouseX * 0.08)) : 0;
     var my = (mode === 'home') ? (-mouseY * 0.05) : 0;
     var targetX = swing + mx;
-    var targetY = 2.4 + my + Math.sin(elapsed * 0.22) * 0.06;
-    camera.position.x += (targetX - camera.position.x) * 0.055;  // faster follow
+    var targetY = 3.2 + my + Math.sin(elapsed * 0.22) * 0.06;
+    camera.position.x += (targetX - camera.position.x) * 0.055;
     camera.position.y += (targetY - camera.position.y) * 0.055;
     camera.position.z += (6.8    - camera.position.z) * 0.055;
-    camera.lookAt(targetX * 0.6, 1.4 + my, -1.0);
+    // lookAt always pulls back toward x=0 (couple) so they stay visible at extremes
+    camera.lookAt(targetX * 0.25, 1.4 + my, -1.0);
   } else if(mode === 'gallery' && !camLock){
     // Smooth pan in gallery mode — camera slides along wall
     panX += (panTarget.x - panX) * 0.08;
