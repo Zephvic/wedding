@@ -1359,10 +1359,10 @@ FRAME_DATA.forEach(function(fd, i){ makeFrame(fd, i); });
   ctx.font = 'italic 150px "Georgia", "Times New Roman", serif';
   ctx.fillText('&', 700, 350);
 
-  // "Kenneth" — right, large
+  // "Kenneth" — right, pushed further right and lower so it clears the &
   ctx.fillStyle = '#3a1a0a';
   ctx.font = 'italic 600 160px "Georgia", "Times New Roman", serif';
-  ctx.fillText('Kenneth', 940, 460);
+  ctx.fillText('Kenneth', 1020, 500);
 
   var tex = new THREE.CanvasTexture(c); tex.needsUpdate = true;
   var mesh = new THREE.Mesh(
@@ -1467,8 +1467,8 @@ TL.load('img/couple.png', function(tex){
     var h = 3.2, w = h * aspect;
     var mat = new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide, depthWrite:false});
     var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-    // Against the back-left wall, between the plant shelf and the frames
-    mesh.position.set(-3.8, h / 2, -4.5);
+    // Against the back wall, directly under "Peculiar & Kenneth" text
+    mesh.position.set(0, h / 2, -4.5);
     scene.add(mesh);
   });
 })();
