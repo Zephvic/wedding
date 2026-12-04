@@ -197,9 +197,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3p
 .ld-bar span{
   display:block;height:100%;width:0;border-radius:4px;
   background:linear-gradient(90deg,#8f6d22,#e8c46a);
-  animation:ldFill 2.8s cubic-bezier(.4,0,.2,1) forwards
+  transition:width 0.4s ease;
 }
-@keyframes ldFill{to{width:100%}}
 .ld-hint{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(248,242,226,.35)}
 
 /* ── THREE.JS CANVAS ── */
@@ -987,6 +986,30 @@ var camLock = false;
 
 var TL = new THREE.TextureLoader();
 
+/* ── Asset tracker — counts every TL.load; loader hides when all finish ── */
+var TOTAL_ASSETS = 14; // panorama, backWall-tex, invite-stand, 4 frames, arch, couple, plant, flower-stands×2, plant-shelf, floral-stand×2
+var loadedAssets = 0;
+var loaderDone   = false;
+function assetLoaded(){
+  loadedAssets++;
+  var bar = document.querySelector('.ld-bar span');
+  if(bar) bar.style.width = Math.min(100, Math.round(loadedAssets/TOTAL_ASSETS*100)) + '%';
+  if(loadedAssets >= TOTAL_ASSETS && !loaderDone){
+    loaderDone = true;
+    setTimeout(function(){ document.getElementById('loader').classList.add('done'); }, 400);
+  }
+}
+var _tlLoad = TL.load.bind(TL);
+TL.load = function(url, onLoad, onProgress, onError){
+  return _tlLoad(url, function(tex){
+    assetLoaded();
+    if(onLoad) onLoad(tex);
+  }, onProgress, function(err){
+    assetLoaded(); // count errors so we never hang
+    if(onError) onError(err);
+  });
+};
+
 /* ═══════════════════════════════════════════════════
    LIGHTS — dramatic, moody like the reference
 ═══════════════════════════════════════════════════ */
@@ -1495,6 +1518,20 @@ TL.load('img/couple.png', function(tex){
     var mat = new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide, depthWrite:false});
     var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     mesh.position.set(6.5, h / 2, -3.5);
+    scene.add(mesh);
+  });
+})();
+
+/* ── WHITE FLORAL STAND duplicate — left of wedding arch ── */
+(function(){
+  TL.load('img/floral-stand.png', function(tex){
+    tex.encoding = THREE.sRGBEncoding;
+    var aspect = tex.image ? tex.image.width / tex.image.height : 0.75;
+    var h = 3.2, w = h * aspect;
+    var mat = new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide, depthWrite:false});
+    var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    // Left side of the arch (arch is centered at x=0, z=1.0)
+    mesh.position.set(-3.8, h / 2, 1.0);
     scene.add(mesh);
   });
 })();
@@ -2033,11 +2070,6 @@ window.addEventListener('resize', function(){
    LOADER + CURTAIN INTRO
    Sequence: loader (z:500) → fades out → curtain already visible (z:490) → click opens
 ═══════════════════════════════════════════════════ */
-setTimeout(function(){
-  // Fade out loader — curtain is already sitting behind it, instantly visible
-  document.getElementById('loader').classList.add('done');
-}, 2800);
-
 // Step 3: clicking the seal slides curtains open
 document.getElementById('curtain-seal').addEventListener('click', function(){
   var intro = document.getElementById('curtain-intro');
