@@ -9,8 +9,9 @@
 <style>
 /* ── RESET ── */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#1a0a08}
-body{font:400 15px/1.6 Jost,system-ui,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:0}
+html,body{width:100%;background:#1a0a08}
+body{font:400 15px/1.6 Jost,system-ui,sans-serif;overflow-x:hidden}
 button,a{cursor:pointer;font:inherit;border:0;background:none;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3px}
 
@@ -197,8 +198,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3p
 .ld-bar span{
   display:block;height:100%;width:0;border-radius:4px;
   background:linear-gradient(90deg,#8f6d22,#e8c46a);
-  transition:width 0.4s ease;
+  animation:ldFill 2.8s cubic-bezier(.4,0,.2,1) forwards
 }
+@keyframes ldFill{to{width:100%}}
 .ld-hint{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(248,242,226,.35)}
 
 /* ── THREE.JS CANVAS ── */
@@ -554,6 +556,293 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3p
 #mute-btn.show{opacity:1;visibility:visible}
 #mute-btn:hover{background:rgba(30,10,4,.9);transform:scale(1.1)}
 
+/* ── SCENE SPACER — pushes content below the 3D viewport ── */
+#scene-spacer{height:100vh;width:100%;pointer-events:none}
+
+/* ── SCROLL DOWN HINT ── */
+#scroll-hint{
+  position:fixed;
+  bottom:32px;
+  right:24px;
+  z-index:40;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  opacity:0;visibility:hidden;
+  transition:opacity .6s,visibility .6s;
+  pointer-events:none;
+}
+#scroll-hint.show{opacity:1;visibility:visible}
+.sh-text{
+  font:600 .72rem Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;
+  color:#fff;
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:999px;
+  padding:6px 14px;
+  text-shadow:none;
+  white-space:nowrap;
+}
+.sh-arrow{
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(8px);
+  border:1.5px solid rgba(255,255,255,.5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;color:#fff;
+  animation:shBounce 1.2s ease-in-out infinite
+}
+@keyframes shBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* ═══════════════════════════════════════
+   DETAILS SECTION — embedded below 3D scene
+═══════════════════════════════════════ */
+#details-section{
+  position:relative;z-index:10;
+  background:var(--ds-ivory);
+  --ds-dark0:#0e0503;--ds-dark1:#1a0a08;--ds-dark2:#3a0208;--ds-dark3:#5a0810;
+  --ds-ivory:#f8f2e2;--ds-ivory2:#f0e8d0;--ds-ivory3:#e8dfc5;
+  --ds-gold:#c9a24a;--ds-gold2:#e8c46a;--ds-gold3:#8f6d22;
+  --ds-ink:#1d1008;--ds-muted:#7a6a60;
+  color:var(--ds-ink);font:400 15px/1.65 Jost,system-ui,sans-serif;
+}
+#details-section h1,#details-section h2,#details-section h3{
+  font-family:"Cormorant Garamond",Georgia,serif
+}
+#details-section img{display:block;max-width:100%}
+
+/* sections */
+.ds-section{max-width:600px;margin:0 auto;padding:64px 24px}
+.ds-section-title{font-size:2.2rem;color:var(--ds-dark1);text-align:center;margin-bottom:28px}
+
+/* reveal */
+.ds-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.ds-reveal.vis{opacity:1;transform:none}
+
+/* hero */
+.ds-hero{
+  position:relative;min-height:60vh;
+  display:flex;align-items:center;justify-content:center;overflow:hidden
+}
+.ds-hero-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(155deg,var(--ds-dark0) 0%,var(--ds-dark2) 55%,var(--ds-dark3) 100%)
+}
+.ds-hero-bg::after{
+  content:"";position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='52' height='52' viewBox='0 0 52 52' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23c9a24a' fill-opacity='0.07'%3E%3Cpath d='M26 24v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E")
+}
+.ds-hero-content{
+  position:relative;z-index:1;text-align:center;color:var(--ds-ivory);
+  padding:60px 28px 70px;
+  display:flex;flex-direction:column;align-items:center;gap:10px
+}
+.ds-eyebrow{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;opacity:.75}
+.ds-names{font:600 clamp(2.4rem,10vw,4.4rem)/.9 "Cormorant Garamond",serif}
+.ds-names .ds-amp{font-style:italic;color:var(--ds-gold)}
+.ds-date-line{font:500 1.1rem "Cormorant Garamond",serif;color:var(--ds-gold)}
+.ds-venue-line{font-size:.88rem;letter-spacing:.06em;opacity:.8}
+.ds-colors-bar{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(0,0,0,.35);backdrop-filter:blur(10px);
+  border:1px solid rgba(201,162,74,.25);border-radius:999px;
+  padding:8px 20px;font:400 .8rem Jost,sans-serif;
+  color:rgba(248,242,226,.75);margin-top:4px
+}
+.ds-colors-bar .ds-color-dot{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4)}
+
+/* countdown */
+.ds-count{text-align:center}
+.ds-cdown-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.ds-c-box{
+  min-width:70px;text-align:center;background:#fff;border-radius:10px;
+  padding:16px 12px;box-shadow:0 4px 16px rgba(26,10,8,.10);
+  border:1px solid var(--ds-ivory3)
+}
+.ds-c-box .ds-cn{font:600 2.4rem "Cormorant Garamond",serif;color:var(--ds-dark1);display:block;line-height:1}
+.ds-c-box .ds-cl{font-size:.68rem;text-transform:uppercase;letter-spacing:.14em;color:var(--ds-muted);display:block;margin-top:4px}
+.ds-cdown-note{margin-top:14px;font:italic 500 1rem "Cormorant Garamond",serif;color:var(--ds-muted)}
+
+/* love story */
+.ds-story-scroll{
+  display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;
+  padding:4px 24px 20px;margin:0 -24px;scrollbar-width:none
+}
+.ds-story-scroll::-webkit-scrollbar{display:none}
+.ds-s-card{
+  flex:0 0 82%;scroll-snap-align:center;background:#fff;border-radius:10px;
+  padding:26px;position:relative;overflow:hidden;
+  box-shadow:0 4px 16px rgba(26,10,8,.10)
+}
+.ds-s-card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--ds-gold3),var(--ds-gold2),var(--ds-gold3))
+}
+.ds-s-card .ds-s-num{
+  position:absolute;top:18px;right:18px;
+  font:italic 500 2.6rem "Cormorant Garamond",serif;color:rgba(26,10,8,.06)
+}
+.ds-s-card h3{font-size:1.55rem;color:var(--ds-dark1);margin-bottom:8px}
+.ds-s-card p{color:var(--ds-muted);font-size:.93rem;line-height:1.72}
+.ds-story-dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.ds-sdot{width:7px;height:7px;border-radius:50%;background:var(--ds-ivory3);border:0;padding:0;cursor:pointer;transition:background .2s}
+.ds-sdot.on{background:var(--ds-gold)}
+
+/* gallery */
+.ds-gallery{
+  max-width:none!important;
+  background:linear-gradient(165deg,var(--ds-dark1) 0%,var(--ds-dark2) 100%);
+  padding:70px 24px!important
+}
+.ds-gallery .ds-section-title{color:var(--ds-ivory)}
+.ds-gallery-sub{
+  text-align:center;font:italic 500 1rem "Cormorant Garamond",serif;
+  color:rgba(248,242,226,.55);margin-top:-18px;margin-bottom:28px
+}
+.ds-gallery-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+  max-width:560px;margin:0 auto
+}
+@media(min-width:560px){.ds-gallery-grid{grid-template-columns:repeat(3,1fr)}}
+.ds-g-tile{
+  position:relative;aspect-ratio:4/5;border-radius:8px;overflow:hidden;
+  cursor:pointer;background:rgba(255,255,255,.06);
+  border:1px solid rgba(201,162,74,.18)
+}
+.ds-g-tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.ds-g-tile:hover img{transform:scale(1.06)}
+.ds-g-tile::after{
+  content:"";position:absolute;inset:0;border:2px solid var(--ds-gold);
+  border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none
+}
+.ds-g-tile:hover::after{opacity:1}
+.ds-g-tile-cap{
+  position:absolute;bottom:0;left:0;right:0;padding:24px 10px 8px;
+  background:linear-gradient(to top,rgba(10,4,2,.78),transparent);
+  font:italic 500 .82rem "Cormorant Garamond",serif;
+  color:rgba(248,242,226,.85);letter-spacing:.03em;text-align:center
+}
+/* lightbox */
+#ds-lightbox{
+  position:fixed;inset:0;z-index:600;background:rgba(10,4,2,.95);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s
+}
+#ds-lightbox.open{opacity:1;visibility:visible}
+#ds-lb-img{max-width:min(90vw,500px);max-height:72vh;object-fit:contain;border:2px solid var(--ds-gold);border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+#ds-lb-cap{margin-top:16px;font:italic 600 1.3rem "Cormorant Garamond",serif;color:var(--ds-ivory);text-align:center}
+#ds-lb-close{position:absolute;top:20px;right:20px;font-size:2.4rem;color:rgba(248,242,226,.6);line-height:1;cursor:pointer;background:none;border:0;transition:color .2s}
+#ds-lb-close:hover{color:var(--ds-gold)}
+.ds-lb-arr{position:absolute;top:50%;transform:translateY(-50%);font-size:2rem;color:rgba(248,242,226,.4);padding:16px;cursor:pointer;background:none;border:0;transition:color .2s}
+.ds-lb-arr:hover{color:var(--ds-gold)}
+#ds-lb-prev{left:8px}
+#ds-lb-next{right:8px}
+
+/* details cards */
+.ds-details{
+  max-width:none!important;
+  background:linear-gradient(165deg,var(--ds-dark1) 0%,var(--ds-dark0) 100%);
+  padding:70px 24px!important
+}
+.ds-details>*{max-width:560px;margin-left:auto;margin-right:auto}
+.ds-details .ds-section-title{color:var(--ds-ivory)}
+.ds-card{
+  background:rgba(255,255,255,.07);border:1px solid rgba(201,162,74,.22);
+  backdrop-filter:blur(14px);border-radius:12px;padding:26px;
+  margin-bottom:14px;color:var(--ds-ivory)
+}
+.ds-card h3{font-size:1.55rem;margin-bottom:7px;color:var(--ds-gold)}
+.ds-card p{color:rgba(240,232,212,.78);font-size:.93rem;line-height:1.65}
+.ds-label{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ds-gold3);margin-bottom:4px}
+.ds-map-btn{
+  display:inline-block;margin-top:12px;
+  border:1.5px solid rgba(201,162,74,.5);border-radius:999px;
+  padding:9px 20px;font:500 .85rem Jost,sans-serif;
+  color:var(--ds-ivory);text-decoration:none;
+  transition:background .2s,border-color .2s
+}
+.ds-map-btn:hover{background:rgba(201,162,74,.18);border-color:var(--ds-gold)}
+.ds-swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.ds-sw{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.ds-swatch-labels{font-size:.77rem;color:rgba(240,232,212,.6);margin-top:10px}
+
+/* RSVP */
+.ds-rsvp{
+  max-width:none!important;background:var(--ds-dark1);
+  padding:70px 24px!important;border-top:1px solid rgba(201,162,74,.18)
+}
+.ds-rsvp-inner{
+  max-width:520px;margin:0 auto;color:var(--ds-ivory);
+  display:flex;flex-direction:column;align-items:center;gap:6px
+}
+.ds-rsvp-icon{font-size:2.2rem;margin-bottom:4px}
+.ds-rsvp-sub{font:italic 500 1rem "Cormorant Garamond",serif;color:var(--ds-gold);margin-bottom:22px}
+#ds-rsvp-form{width:100%;display:grid;gap:13px}
+.ds-att-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ds-att-opt{position:relative;cursor:pointer}
+.ds-att-opt input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.ds-att-opt span{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:13px;border-radius:999px;border:1.5px solid rgba(201,162,74,.3);
+  font-size:.9rem;color:rgba(248,242,226,.75);
+  transition:background .2s,border-color .2s,color .2s
+}
+.ds-att-opt input:checked+span{background:var(--ds-gold);color:var(--ds-dark1);border-color:var(--ds-gold)}
+.ds-f-lbl{display:grid;gap:5px;font-size:.88rem;color:rgba(248,242,226,.85)}
+.ds-f-inp{
+  width:100%;padding:13px 16px;border-radius:8px;
+  border:1.5px solid rgba(201,162,74,.25);
+  background:rgba(255,255,255,.06);color:var(--ds-ivory);
+  font:inherit;transition:border-color .2s
+}
+.ds-f-inp:focus{border-color:var(--ds-gold);outline:none}
+.ds-f-inp::placeholder{color:rgba(248,242,226,.35)}
+.ds-plus-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ds-plus-btn{
+  width:36px;height:36px;border-radius:50%;
+  border:1.5px solid rgba(201,162,74,.35);
+  color:var(--ds-ivory);font-size:1.3rem;line-height:1;
+  display:grid;place-items:center;cursor:pointer;background:none;
+  transition:border-color .2s,background .2s
+}
+.ds-plus-btn:hover{border-color:var(--ds-gold);background:rgba(201,162,74,.15)}
+#ds-plus-val{font:600 1.5rem "Cormorant Garamond",serif;color:var(--ds-gold);min-width:24px;text-align:center}
+.ds-plus-hint{font-size:.78rem;color:rgba(248,242,226,.4);flex:1;min-width:140px}
+.ds-rsvp-submit{
+  background:linear-gradient(135deg,var(--ds-gold),var(--ds-gold3));
+  color:var(--ds-dark1);border-radius:999px;padding:14px 32px;
+  font:600 .95rem Jost,sans-serif;cursor:pointer;border:0;
+  transition:transform .2s,box-shadow .2s;margin-top:4px;
+  box-shadow:0 4px 20px rgba(201,162,74,.35)
+}
+.ds-rsvp-submit:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(201,162,74,.5)}
+.ds-rsvp-status{text-align:center;color:var(--ds-gold);font-size:.9rem;min-height:1.4em}
+
+/* FAQ */
+.ds-faq .ds-section-title{color:var(--ds-dark1)}
+.ds-details-item{
+  background:#fff;border-radius:10px;padding:17px 20px;margin-bottom:10px;
+  box-shadow:0 2px 12px rgba(26,10,8,.07);border-left:3px solid var(--ds-gold)
+}
+.ds-details-item summary{
+  cursor:pointer;font-weight:500;color:var(--ds-dark1);
+  list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px
+}
+.ds-details-item summary::-webkit-details-marker{display:none}
+.ds-details-item summary::after{content:"＋";font-weight:300;font-size:1.3rem;color:var(--ds-gold);transition:transform .3s;flex-shrink:0}
+.ds-details-item[open] summary::after{content:"－"}
+.ds-details-item p{margin-top:11px;color:var(--ds-muted);font-size:.92rem}
+
+/* footer */
+.ds-footer{
+  text-align:center;background:var(--ds-dark0);
+  padding:48px 24px calc(env(safe-area-inset-bottom,0px) + 48px);
+  color:var(--ds-muted);display:flex;flex-direction:column;align-items:center;gap:10px
+}
+.ds-footer-floral{font-size:1.4rem;color:var(--ds-gold3)}
+.ds-footer-mono{font:italic 500 1.65rem "Cormorant Garamond",serif;color:var(--ds-ivory)}
+.ds-footer-line{width:50px;height:1px;background:rgba(201,162,74,.3)}
+.ds-footer-tag{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(248,242,226,.4)}
+
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01s!important;animation-duration:.01s!important}
 }
@@ -724,6 +1013,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3p
 <!-- THREE.JS CANVAS -->
 <canvas id="c"></canvas>
 
+<!-- SCENE SPACER — 100vh tall so the page has scrollable room -->
+<div id="scene-spacer"></div>
+
+<!-- SCROLL DOWN HINT — shown after curtain opens -->
+<div id="scroll-hint">
+  <div class="sh-text">scroll to explore</div>
+  <div class="sh-arrow">↓</div>
+</div>
+
 <!-- VIGNETTE OVERLAY -->
 <div id="vignette" aria-hidden="true"></div>
 
@@ -766,12 +1064,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3p
 
 <!-- INVITE HUD — shown in stool mode, tap to open full invitation -->
 <div id="invite-hud">
-  <button id="invite-hud-btn" onclick="location.href='details.html'">
+  <button id="invite-hud-btn" onclick="document.getElementById('ds-details').scrollIntoView({behavior:'smooth'})">
     <span class="ihud-lbl">View more wedding information</span>
   </button>
   <div class="ihud-actions">
     <button class="ihud-act" onclick="openPanel('gift')"><span class="ibb-ico">🎁</span><span>Gift Registry</span></button>
-    <button class="ihud-act" onclick="location.href='details.html#rsvp'"><span class="ibb-ico">✉️</span><span>RSVP</span></button>
+    <button class="ihud-act" onclick="document.getElementById('ds-rsvp').scrollIntoView({behavior:'smooth'})"><span class="ibb-ico">✉️</span><span>RSVP</span></button>
     <button class="ihud-act" onclick="openPanel('gallery')"><span class="ibb-ico">🖼</span><span>Gallery</span></button>
   </div>
   <div class="ihud-hint">tap the card or the button to view · drag to look around</div>
@@ -917,6 +1215,52 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3p
 <!-- THREE.JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<!-- LOADER DISMISSAL — waits for ALL textures + minimum 2.5s, then hides -->
+<script>
+(function(){
+  var TOTAL = 13; // total TL.load calls in the scene
+  var loaded = 0;
+  var minDone = false;
+  var allDone = false;
+
+  function tryDismiss(){
+    if(minDone && allDone){
+      var l = document.getElementById('loader');
+      if(l) l.classList.add('done');
+    }
+  }
+
+  // Minimum display time — loader shows for at least 2.5s
+  setTimeout(function(){ minDone = true; tryDismiss(); }, 2500);
+
+  // Patch THREE.TextureLoader after Three.js loads
+  // We poll until THREE is available, then patch
+  var patchInterval = setInterval(function(){
+    if(typeof THREE === 'undefined') return;
+    clearInterval(patchInterval);
+
+    var origLoad = THREE.TextureLoader.prototype.load;
+    THREE.TextureLoader.prototype.load = function(url, onLoad, onProgress, onError){
+      return origLoad.call(this, url, function(tex){
+        loaded++;
+        if(loaded >= TOTAL){ allDone = true; tryDismiss(); }
+        if(onLoad) onLoad(tex);
+      }, onProgress, function(err){
+        loaded++; // count errors too so we never hang
+        if(loaded >= TOTAL){ allDone = true; tryDismiss(); }
+        if(onError) onError(err);
+      });
+    };
+  }, 50);
+
+  // Hard fallback — no matter what, dismiss after 8s
+  setTimeout(function(){
+    allDone = true; minDone = true; tryDismiss();
+  }, 8000);
+})();
+</script>
+
 <script>
 /* ═══════════════════════════════════════════════════
    CONFIG
@@ -985,30 +1329,6 @@ var CAM_HOME = {x:0, y:3.2, z:6.8, lx:0, ly:1.4, lz:-1.0};
 var camLock = false;
 
 var TL = new THREE.TextureLoader();
-
-/* ── Asset tracker — counts every TL.load; loader hides when all finish ── */
-var TOTAL_ASSETS = 14; // panorama, backWall-tex, invite-stand, 4 frames, arch, couple, plant, flower-stands×2, plant-shelf, floral-stand×2
-var loadedAssets = 0;
-var loaderDone   = false;
-function assetLoaded(){
-  loadedAssets++;
-  var bar = document.querySelector('.ld-bar span');
-  if(bar) bar.style.width = Math.min(100, Math.round(loadedAssets/TOTAL_ASSETS*100)) + '%';
-  if(loadedAssets >= TOTAL_ASSETS && !loaderDone){
-    loaderDone = true;
-    setTimeout(function(){ document.getElementById('loader').classList.add('done'); }, 400);
-  }
-}
-var _tlLoad = TL.load.bind(TL);
-TL.load = function(url, onLoad, onProgress, onError){
-  return _tlLoad(url, function(tex){
-    assetLoaded();
-    if(onLoad) onLoad(tex);
-  }, onProgress, function(err){
-    assetLoaded(); // count errors so we never hang
-    if(onError) onError(err);
-  });
-};
 
 /* ═══════════════════════════════════════════════════
    LIGHTS — dramatic, moody like the reference
@@ -2070,43 +2390,7 @@ window.addEventListener('resize', function(){
    LOADER + CURTAIN INTRO
    Sequence: loader (z:500) → fades out → curtain already visible (z:490) → click opens
 ═══════════════════════════════════════════════════ */
-// Step 3: clicking the seal slides curtains open
-document.getElementById('curtain-seal').addEventListener('click', function(){
-  var intro = document.getElementById('curtain-intro');
-  intro.classList.add('opened');
-  intro.style.pointerEvents = 'none';
-  setTimeout(function(){ intro.style.display = 'none'; }, 1500);
-  setTimeout(function(){
-    startIntroPan();
-    showRoomUI();
-    // Start music when curtain opens
-    var music = document.getElementById('bg-music');
-    music.volume = 0;
-    music.play().then(function(){
-      // Fade in volume smoothly over 2s
-      var vol = 0;
-      var fade = setInterval(function(){
-        vol = Math.min(1, vol + 0.04);
-        music.volume = vol;
-        if(vol >= 1) clearInterval(fade);
-      }, 80);
-    }).catch(function(){});
-    document.getElementById('mute-btn').classList.add('show');
-  }, 1500);
-});
-
-/* ── MUTE TOGGLE ── */
-(function(){
-  var btn   = document.getElementById('mute-btn');
-  var ico   = document.getElementById('mute-ico');
-  var music = document.getElementById('bg-music');
-  var muted = false;
-  btn.addEventListener('click', function(){
-    muted = !muted;
-    music.muted = muted;
-    ico.textContent = muted ? '🔇' : '🔊';
-  });
-})();
+// Step 3: clicking the seal slides curtains open — in separate script block for safety
 
 /* ── INTRO PAN — sweeps left↔right across the room after curtain opens ── */
 var introPanActive = false;
@@ -2133,5 +2417,362 @@ function stopIntroPan(){
   }, {passive:true});
 });
 </script>
+
+<!-- CURTAIN + MUTE — own script block so Three.js errors can't block them -->
+<script>
+document.getElementById('curtain-seal').addEventListener('click', function(){
+  var intro = document.getElementById('curtain-intro');
+  intro.classList.add('opened');
+  intro.style.pointerEvents = 'none';
+  setTimeout(function(){ intro.style.display = 'none'; }, 1500);
+  setTimeout(function(){
+    if(typeof startIntroPan === 'function') startIntroPan();
+    if(typeof showRoomUI   === 'function') showRoomUI();
+    var music = document.getElementById('bg-music');
+    music.volume = 0;
+    music.play().then(function(){
+      var vol = 0;
+      var fade = setInterval(function(){
+        vol = Math.min(1, vol + 0.04);
+        music.volume = vol;
+        if(vol >= 1) clearInterval(fade);
+      }, 80);
+    }).catch(function(){});
+    document.getElementById('mute-btn').classList.add('show');
+    document.getElementById('scroll-hint').classList.add('show');
+    window.addEventListener('scroll', function(){
+  var roomBtns  = document.getElementById('room-btns');
+  var sealBtn   = document.getElementById('seal-btn');
+  var muteBtn   = document.getElementById('mute-btn');
+  var scrollHint= document.getElementById('scroll-hint');
+  // Hide all fixed 3D UI once user scrolls past the 3D scene viewport
+  var past3D = window.scrollY > window.innerHeight * 0.6;
+  if(roomBtns)  roomBtns.style.opacity  = past3D ? '0' : '';
+  if(roomBtns)  roomBtns.style.pointerEvents = past3D ? 'none' : '';
+  if(sealBtn)   sealBtn.style.opacity   = past3D ? '0' : '';
+  if(sealBtn)   sealBtn.style.pointerEvents  = past3D ? 'none' : '';
+  if(muteBtn)   muteBtn.style.opacity   = past3D ? '0' : '';
+  if(muteBtn)   muteBtn.style.pointerEvents  = past3D ? 'none' : '';
+  if(scrollHint)scrollHint.style.opacity= past3D ? '0' : '';
+}, {passive:true});
+  }, 1500);
+});
+
+(function(){
+  var btn = document.getElementById('mute-btn');
+  var ico = document.getElementById('mute-ico');
+  var music = document.getElementById('bg-music');
+  var muted = false;
+  btn.addEventListener('click', function(){
+    muted = !muted; music.muted = muted;
+    ico.textContent = muted ? '🔇' : '🔊';
+  });
+})();
+</script>
+     DETAILS SECTION — scrollable below the 3D scene
+═══════════════════════════════════════════════ -->
+<div id="details-section">
+
+  <!-- HERO BAND -->
+  <div class="ds-hero">
+    <div class="ds-hero-bg"></div>
+    <div class="ds-hero-content">
+      <p class="ds-eyebrow">Wedding Ceremony</p>
+      <h1 class="ds-names">Peculiar <span class="ds-amp">&amp;</span> Kenneth</h1>
+      <p class="ds-date-line" id="ds-date-line">Saturday, 14th February 2027 · 10:00 AM</p>
+      <p class="ds-venue-line" id="ds-venue-line">Assemblies of God Church, Aba</p>
+      <div class="ds-colors-bar" id="ds-colors-bar"></div>
+    </div>
+  </div>
+
+  <!-- COUNTDOWN -->
+  <section class="ds-section ds-count" id="ds-countdown">
+    <h2 class="ds-section-title">Counting the days</h2>
+    <div class="ds-cdown-row" id="ds-cdown"></div>
+    <p class="ds-cdown-note" id="ds-cdown-note"></p>
+  </section>
+
+  <!-- LOVE STORY -->
+  <section class="ds-section" id="ds-story">
+    <h2 class="ds-section-title ds-reveal">Our love story</h2>
+    <div class="ds-story-scroll" id="ds-story-scroll"></div>
+    <div class="ds-story-dots" id="ds-story-dots"></div>
+  </section>
+
+  <!-- PHOTO GALLERY -->
+  <section class="ds-section ds-gallery" id="ds-gallery">
+    <h2 class="ds-section-title ds-reveal">Our Moments</h2>
+    <p class="ds-gallery-sub ds-reveal">Scroll through our story</p>
+    <div class="ds-gallery-grid" id="ds-gallery-grid"></div>
+  </section>
+
+  <!-- LIGHTBOX -->
+  <div id="ds-lightbox" role="dialog" aria-modal="true">
+    <button id="ds-lb-close">×</button>
+    <button class="ds-lb-arr" id="ds-lb-prev">‹</button>
+    <img id="ds-lb-img" src="" alt="">
+    <div id="ds-lb-cap"></div>
+    <button class="ds-lb-arr" id="ds-lb-next">›</button>
+  </div>
+
+  <!-- WEDDING DETAILS -->
+  <section class="ds-section ds-details" id="ds-details">
+    <h2 class="ds-section-title ds-reveal">Wedding details</h2>
+    <div class="ds-card ds-reveal">
+      <div class="ds-label">📅 When</div>
+      <h3 id="ds-when-title">Saturday, 14 February 2027</h3>
+      <p id="ds-when-body">The ceremony begins at 10:00 AM. Please arrive by 9:30 AM to be seated.</p>
+    </div>
+    <div class="ds-card ds-reveal">
+      <div class="ds-label">⛪ Ceremony</div>
+      <h3 id="ds-ceremony-name">Assemblies of God Church</h3>
+      <p id="ds-ceremony-addr">16/20 Obohia Road, Aba, Abia State</p>
+      <a class="ds-map-btn" id="ds-maps-link" href="#" target="_blank" rel="noopener">Open in Google Maps ›</a>
+    </div>
+    <div class="ds-card ds-reveal" id="ds-reception-card">
+      <div class="ds-label">🥂 Reception</div>
+      <h3 id="ds-rec-name">Coming soon</h3>
+      <p id="ds-rec-addr">Venue details will be announced once confirmed.</p>
+      <p id="ds-rec-time"></p>
+    </div>
+    <div class="ds-card ds-reveal">
+      <div class="ds-label">🎨 Colours of the day</div>
+      <h3 id="ds-col-title">To be announced</h3>
+      <p id="ds-col-body">The colour theme will be shared once confirmed.</p>
+      <div class="ds-swatches" id="ds-swatches"></div>
+      <div class="ds-swatch-labels" id="ds-swatch-labels"></div>
+    </div>
+    <div class="ds-card ds-reveal">
+      <div class="ds-label">👗 Dress code</div>
+      <h3>Formal / Traditional</h3>
+      <p>Guests are encouraged to dress in the colours of the day. Smart traditional or formal Western attire is welcome.</p>
+    </div>
+  </section>
+
+  <!-- RSVP -->
+  <section class="ds-section ds-rsvp" id="ds-rsvp">
+    <div class="ds-rsvp-inner">
+      <div class="ds-rsvp-icon">✉️</div>
+      <h2 class="ds-section-title ds-reveal">RSVP</h2>
+      <p class="ds-rsvp-sub ds-reveal">Let us know if you'll be attending</p>
+      <form id="ds-rsvp-form" class="ds-reveal">
+        <div class="ds-att-toggle" role="radiogroup">
+          <label class="ds-att-opt">
+            <input type="radio" name="ds-att" value="Attending" checked>
+            <span>✓ Attending</span>
+          </label>
+          <label class="ds-att-opt">
+            <input type="radio" name="ds-att" value="Not Attending">
+            <span>✗ Not Attending</span>
+          </label>
+        </div>
+        <label class="ds-f-lbl">Full Name *
+          <input type="text" class="ds-f-inp" id="ds-f-name" required placeholder="Enter your full name">
+        </label>
+        <label class="ds-f-lbl">Phone Number *
+          <input type="tel" class="ds-f-inp" id="ds-f-phone" required placeholder="080 0000 0000">
+        </label>
+        <label class="ds-f-lbl">Bringing anyone with you?
+          <div class="ds-plus-row">
+            <button type="button" class="ds-plus-btn" id="ds-plus-dec">−</button>
+            <span id="ds-plus-val">0</span>
+            <button type="button" class="ds-plus-btn" id="ds-plus-inc">+</button>
+            <span class="ds-plus-hint">Your plus one(s)</span>
+          </div>
+        </label>
+        <label class="ds-f-lbl">Message to the couple (optional)
+          <input type="text" class="ds-f-inp" id="ds-f-msg" placeholder="A short note or well-wish…">
+        </label>
+        <button type="submit" class="ds-rsvp-submit">Send RSVP</button>
+        <p class="ds-rsvp-status" id="ds-rsvp-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="ds-section ds-faq" id="ds-faq">
+    <h2 class="ds-section-title ds-reveal">Questions</h2>
+    <details class="ds-details-item ds-reveal"><summary>Can I bring a plus-one?</summary>
+      <p>Yes — please add the number of extra guests using the + button in the RSVP form.</p></details>
+    <details class="ds-details-item ds-reveal"><summary>What should I wear?</summary>
+      <p>The colour theme is Emerald Green, Champagne Gold, and Ivory White. Smart traditional or formal Western attire in these colours is encouraged.</p></details>
+    <details class="ds-details-item ds-reveal"><summary>What time should I arrive?</summary>
+      <p>The ceremony begins at 10:00 AM. Please arrive by 9:30 AM to be comfortably seated.</p></details>
+    <details class="ds-details-item ds-reveal"><summary>Where is the reception?</summary>
+      <p>The reception venue will be announced very soon — details will appear above once confirmed.</p></details>
+    <details class="ds-details-item ds-reveal"><summary>Is there a gift registry?</summary>
+      <p>The couple is grateful for your love. Bank transfer details are available — scroll up and tap the gift icon in the invitation.</p></details>
+    <details class="ds-details-item ds-reveal"><summary>How do I get to the church?</summary>
+      <p>Assemblies of God Church, 16/20 Obohia Road, Aba. Tap "Open in Google Maps" in the Wedding Details section above.</p></details>
+    <details class="ds-details-item ds-reveal"><summary>How do I confirm my RSVP?</summary>
+      <p>Scroll up to the RSVP section and complete the short form. It takes under a minute!</p></details>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="ds-footer">
+    <div class="ds-footer-floral">❧</div>
+    <div class="ds-footer-mono">With love,<br>Peculiar &amp; Kenneth</div>
+    <div class="ds-footer-line"></div>
+    <div class="ds-footer-tag" id="ds-footer-tag">#PeculiarAndKenneth2027</div>
+  </footer>
+
+</div><!-- end #details-section -->
+
+<script>
+/* ── DETAILS SECTION INIT ── */
+(function(){
+  var CFG2 = typeof CFG !== 'undefined' ? CFG : {};
+
+  function formatDate(str){
+    if(!str) return 'February 2027';
+    var d=new Date(str+'T00:00:00'),dy=d.getDate();
+    var sf=['th','st','nd','rd'][(dy%10<=3&&(dy<11||dy>13))?dy%10:0]||'th';
+    return d.toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  }
+
+  // Hero
+  var dLine=document.getElementById('ds-date-line');
+  var vLine=document.getElementById('ds-venue-line');
+  if(dLine) dLine.textContent=formatDate(CFG2.weddingDate)+(CFG2.ceremonyTime?' · '+CFG2.ceremonyTime:'');
+  if(vLine) vLine.textContent=(CFG2.ceremonyVenue||'Assemblies of God Church')+', Aba';
+
+  // Colors bar
+  var bar=document.getElementById('ds-colors-bar');
+  if(bar && CFG2.colors && CFG2.colors.length){
+    bar.innerHTML='<span style="font:.82rem Jost,sans-serif;color:rgba(248,242,226,.65);letter-spacing:.1em">Colours of the day:</span>';
+    CFG2.colors.forEach(function(c){
+      var dot=document.createElement('div');dot.className='ds-color-dot';
+      dot.style.background=c[1];dot.title=c[0];
+      var nm=document.createElement('span');nm.textContent=c[0];
+      nm.style.cssText='font:.8rem Jost,sans-serif;color:rgba(248,242,226,.75);margin-right:8px';
+      bar.appendChild(dot);bar.appendChild(nm);
+    });
+  } else if(bar){ bar.style.display='none'; }
+
+  // Detail cards
+  if(CFG2.weddingDate){
+    var d=new Date(CFG2.weddingDate+'T00:00:00');
+    var el=document.getElementById('ds-when-title');
+    if(el) el.textContent=d.toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    var eb=document.getElementById('ds-when-body');
+    if(eb) eb.textContent='The ceremony begins at '+(CFG2.ceremonyTime||'10:00 AM')+'. Please arrive 30 minutes early.';
+  }
+  function setT(id,v){var e=document.getElementById(id);if(e&&v)e.textContent=v;}
+  setT('ds-ceremony-name',CFG2.ceremonyVenue);
+  setT('ds-ceremony-addr',CFG2.ceremonyAddress);
+  var ml=document.getElementById('ds-maps-link');if(ml)ml.href=CFG2.ceremonyMapsURL||'#';
+  if(CFG2.receptionVenue){
+    setT('ds-rec-name',CFG2.receptionVenue);
+    setT('ds-rec-addr',CFG2.receptionAddress||'');
+    setT('ds-rec-time',CFG2.receptionTime?'🕑 '+CFG2.receptionTime:'');
+  }
+  if(CFG2.colors&&CFG2.colors.length){
+    setT('ds-col-title','Colours of the day');
+    setT('ds-col-body','Guests are warmly encouraged to dress in these colours.');
+    var sw=document.getElementById('ds-swatches'),sl=document.getElementById('ds-swatch-labels'),names=[];
+    CFG2.colors.forEach(function(c){
+      var d=document.createElement('div');d.className='ds-sw';d.style.background=c[1];sw.appendChild(d);names.push(c[0]);
+    });
+    if(sl)sl.textContent=names.join(' · ');
+  }
+  if(CFG2.hashtag)setT('ds-footer-tag',CFG2.hashtag);
+
+  // Countdown
+  function cbox(n,l){return '<div class="ds-c-box"><span class="ds-cn">'+String(n).padStart(2,'0')+'</span><span class="ds-cl">'+l+'</span></div>';}
+  function renderCountdown(){
+    var cd=document.getElementById('ds-cdown');if(!cd)return;
+    if(!CFG2.weddingDate){cd.innerHTML='<p style="font:italic 500 1rem \'Cormorant Garamond\',serif">Date to be announced</p>';return;}
+    var diff=new Date(CFG2.weddingDate+'T00:00:00')-new Date();
+    if(diff<=0){cd.innerHTML='<p style="font:600 1.4rem \'Cormorant Garamond\',serif;color:var(--ds-gold)">Today is the day! 🎉</p>';return;}
+    cd.innerHTML=cbox(Math.floor(diff/864e5),'Days')+cbox(Math.floor((diff%864e5)/36e5),'Hours')+cbox(Math.floor((diff%36e5)/6e4),'Minutes')+cbox(Math.floor((diff%6e4)/1e3),'Seconds');
+  }
+  renderCountdown();
+  if(CFG2.weddingDate)setInterval(renderCountdown,1000);
+
+  // Story cards
+  var sc=document.getElementById('ds-story-scroll'),nav=document.getElementById('ds-story-dots');
+  if(sc&&CFG2.story)CFG2.story.forEach(function(s,i){
+    var card=document.createElement('div');card.className='ds-s-card ds-reveal';
+    card.style.transitionDelay=(i*.08)+'s';
+    card.innerHTML='<div class="ds-s-num">0'+(i+1)+'</div><h3>'+s.title+'</h3><p>'+s.body+'</p>';
+    sc.appendChild(card);
+    var dot=document.createElement('button');dot.className='ds-sdot'+(i===0?' on':'');
+    dot.onclick=function(){sc.scrollTo({left:sc.offsetWidth*i,behavior:'smooth'});};
+    if(nav)nav.appendChild(dot);
+  });
+  if(sc)sc.addEventListener('scroll',function(){
+    var idx=Math.round(sc.scrollLeft/sc.offsetWidth);
+    if(nav)nav.querySelectorAll('.ds-sdot').forEach(function(d,i){d.classList.toggle('on',i===idx);});
+  },{passive:true});
+
+  // Gallery
+  var grid=document.getElementById('ds-gallery-grid');
+  var galleryItems=[];
+  if(CFG2.story)CFG2.story.forEach(function(s){galleryItems.push({photo:s.photo,title:s.title});});
+  if(CFG2.galleryPhotos)CFG2.galleryPhotos.forEach(function(u){galleryItems.push({photo:u,title:''});});
+  if(grid)galleryItems.forEach(function(item,i){
+    var tile=document.createElement('div');tile.className='ds-g-tile ds-reveal';
+    tile.style.transitionDelay=(i*.07)+'s';
+    if(item.photo){var img=document.createElement('img');img.src=item.photo;img.alt=item.title||'';img.loading='lazy';tile.appendChild(img);}
+    if(item.title){var cap=document.createElement('div');cap.className='ds-g-tile-cap';cap.textContent=item.title;tile.appendChild(cap);}
+    tile.addEventListener('click',function(){openLB(i);});
+    grid.appendChild(tile);
+  });
+
+  // Lightbox
+  var lb=document.getElementById('ds-lightbox'),lbImg=document.getElementById('ds-lb-img'),lbCap=document.getElementById('ds-lb-cap'),lbIdx=0;
+  function openLB(idx){
+    lbIdx=Math.max(0,Math.min(galleryItems.length-1,idx));
+    var item=galleryItems[lbIdx];if(!item.photo)return;
+    lbImg.src=item.photo;lbImg.alt=item.title||'';lbCap.textContent=item.title||'';
+    document.getElementById('ds-lb-prev').style.visibility=lbIdx>0?'visible':'hidden';
+    document.getElementById('ds-lb-next').style.visibility=lbIdx<galleryItems.length-1?'visible':'hidden';
+    lb.classList.add('open');
+  }
+  function closeLB(){lb.classList.remove('open');}
+  document.getElementById('ds-lb-close').onclick=closeLB;
+  document.getElementById('ds-lb-prev').onclick=function(){openLB(lbIdx-1);};
+  document.getElementById('ds-lb-next').onclick=function(){openLB(lbIdx+1);};
+  lb.addEventListener('click',function(e){if(e.target===lb)closeLB();});
+
+  // RSVP
+  var plusCount=0;
+  document.getElementById('ds-plus-inc').onclick=function(){plusCount=Math.min(8,plusCount+1);document.getElementById('ds-plus-val').textContent=plusCount;};
+  document.getElementById('ds-plus-dec').onclick=function(){plusCount=Math.max(0,plusCount-1);document.getElementById('ds-plus-val').textContent=plusCount;};
+  document.getElementById('ds-rsvp-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var att=document.querySelector('input[name="ds-att"]:checked').value;
+    var name=document.getElementById('ds-f-name').value.trim();
+    var phone=document.getElementById('ds-f-phone').value.trim();
+    var msg=document.getElementById('ds-f-msg').value.trim();
+    var text='Hello! 🎊 RSVP for Peculiar & Kenneth\'s wedding.\n\nName: '+name+'\nPhone: '+phone+'\nResponse: '+att+(att==='Attending'?'\nExtra guests: '+plusCount:'')+(msg?'\nMessage: '+msg:'');
+    var status=document.getElementById('ds-rsvp-status');
+    if(CFG2.whatsapp&&CFG2.whatsapp!==''){
+      window.open('https://wa.me/'+CFG2.whatsapp+'?text='+encodeURIComponent(text),'_blank','noopener');
+      status.innerHTML='✅ WhatsApp is opening — tap <strong>Send</strong> to complete your RSVP. Thank you, '+name+'! 💛';
+    } else {
+      status.innerHTML='✅ Thank you, <strong>'+name+'</strong>! Your RSVP has been noted. 💛';
+    }
+  });
+
+  // Scroll reveal
+  function revealCheck(){
+    document.querySelectorAll('#details-section .ds-reveal:not(.vis)').forEach(function(el){
+      if(el.getBoundingClientRect().top<window.innerHeight*.93)el.classList.add('vis');
+    });
+  }
+  document.addEventListener('scroll',revealCheck,{passive:true});
+  setTimeout(revealCheck,200);
+
+  // Hash scroll to rsvp
+  if(window.location.hash==='#ds-rsvp'||window.location.hash==='#rsvp'){
+    setTimeout(function(){
+      var el=document.getElementById('ds-rsvp');
+      if(el)el.scrollIntoView({behavior:'smooth'});
+    },600);
+  }
+})();
+</script>
+
 </body>
 </html>
