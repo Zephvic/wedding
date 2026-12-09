@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Peculiar &amp; Kenneth — You're Invited</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Jost:wght@300;400;500&family=Cinzel:wght@400;600&family=Pinyon+Script&display=swap" rel="stylesheet">
@@ -12,6 +12,26 @@
 html{scroll-behavior:smooth;scroll-padding-top:0}
 html,body{width:100%;background:#1a0a08}
 body{font:400 15px/1.6 Jost,system-ui,sans-serif;overflow-x:hidden}
+
+/* ── LOADER — must fill the viewport, not the full page ── */
+#loader{
+  position:fixed;inset:0;z-index:500;
+  background:#1a0a08;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity 1.4s,visibility 1.4s
+}
+#loader.done{opacity:0;visibility:hidden;pointer-events:none}
+
+/* ── SCENE SPACER — exactly one viewport tall, sits behind fixed canvas ── */
+#scene-spacer{
+  height:100vh;
+  height:100dvh;
+  width:100%;
+  flex-shrink:0;
+  pointer-events:none;
+  position:relative;
+  z-index:0;
+}
 button,a{cursor:pointer;font:inherit;border:0;background:none;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3px}
 
@@ -179,13 +199,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3p
 }
 
 /* ── LOADER ── */
-#loader{
-  position:fixed;inset:0;z-index:500;
-  background:#1a0a08;
-  display:flex;align-items:center;justify-content:center;
-  transition:opacity 1.4s,visibility 1.4s
-}
-#loader.done{opacity:0;visibility:hidden;pointer-events:none}
 .ld-inner{text-align:center;display:flex;flex-direction:column;gap:22px;align-items:center}
 .ld-mono{
   font:italic 600 3.4rem "Cormorant Garamond",serif;
@@ -204,7 +217,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3p
 .ld-hint{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(248,242,226,.35)}
 
 /* ── THREE.JS CANVAS ── */
-#c{position:fixed;inset:0;z-index:1}
+#c{
+  position:fixed;
+  top:0;left:0;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  z-index:1;
+  display:block;
+}
 
 /* ── VIGNETTE + EDGE EFFECT (matches reference) ── */
 #vignette{
@@ -562,43 +583,43 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3p
 /* ── SCROLL DOWN HINT ── */
 #scroll-hint{
   position:fixed;
-  bottom:32px;
-  right:24px;
+  bottom:24px;
+  right:16px;
   z-index:40;
-  display:flex;flex-direction:column;align-items:center;gap:6px;
+  display:flex;flex-direction:row;align-items:center;gap:8px;
   opacity:0;visibility:hidden;
   transition:opacity .6s,visibility .6s;
   pointer-events:none;
 }
 #scroll-hint.show{opacity:1;visibility:visible}
 .sh-text{
-  font:600 .72rem Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;
+  font:600 .68rem Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;
   color:#fff;
-  background:rgba(0,0,0,.55);
+  background:rgba(0,0,0,.6);
   backdrop-filter:blur(8px);
-  border:1px solid rgba(255,255,255,.3);
+  border:1px solid rgba(255,255,255,.25);
   border-radius:999px;
-  padding:6px 14px;
-  text-shadow:none;
+  padding:7px 14px;
   white-space:nowrap;
 }
 .sh-arrow{
-  width:34px;height:34px;border-radius:50%;
-  background:rgba(0,0,0,.55);
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(0,0,0,.6);
   backdrop-filter:blur(8px);
-  border:1.5px solid rgba(255,255,255,.5);
+  border:1.5px solid rgba(255,255,255,.45);
   display:flex;align-items:center;justify-content:center;
-  font-size:1rem;color:#fff;
-  animation:shBounce 1.2s ease-in-out infinite
+  font-size:.9rem;color:#fff;
+  animation:shBounce 1.2s ease-in-out infinite;
+  flex-shrink:0;
 }
-@keyframes shBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes shBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 
 /* ═══════════════════════════════════════
    DETAILS SECTION — embedded below 3D scene
 ═══════════════════════════════════════ */
 #details-section{
   position:relative;z-index:10;
-  background:var(--ds-ivory);
+  background:#f8f2e2;
   --ds-dark0:#0e0503;--ds-dark1:#1a0a08;--ds-dark2:#3a0208;--ds-dark3:#5a0810;
   --ds-ivory:#f8f2e2;--ds-ivory2:#f0e8d0;--ds-ivory3:#e8dfc5;
   --ds-gold:#c9a24a;--ds-gold2:#e8c46a;--ds-gold3:#8f6d22;
@@ -1015,11 +1036,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9a24a;outline-offset:3p
 
 <!-- SCENE SPACER — 100vh tall so the page has scrollable room -->
 <div id="scene-spacer"></div>
-
-<!-- SCROLL DOWN HINT — shown after curtain opens -->
 <div id="scroll-hint">
-  <div class="sh-text">scroll to explore</div>
   <div class="sh-arrow">↓</div>
+  <div class="sh-text">scroll to explore</div>
 </div>
 
 <!-- VIGNETTE OVERLAY -->
@@ -1306,11 +1325,13 @@ var CFG = {
 /* ═══════════════════════════════════════════════════
    RENDERER
 ═══════════════════════════════════════════════════ */
-var W = window.innerWidth, H = window.innerHeight;
+var canvas = document.getElementById('c');
+var W = canvas.clientWidth  || window.innerWidth;
+var H = canvas.clientHeight || window.innerHeight;
 
-var renderer = new THREE.WebGLRenderer({canvas:document.getElementById('c'), antialias:true});
+var renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(W, H);
+renderer.setSize(W, H, false);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -2381,9 +2402,10 @@ animate();
    RESIZE
 ═══════════════════════════════════════════════════ */
 window.addEventListener('resize', function(){
-  W = window.innerWidth; H = window.innerHeight;
+  W = canvas.clientWidth  || window.innerWidth;
+  H = canvas.clientHeight || window.innerHeight;
   camera.aspect = W/H; camera.updateProjectionMatrix();
-  renderer.setSize(W, H);
+  renderer.setSize(W, H, false);
 });
 
 /* ═══════════════════════════════════════════════════
